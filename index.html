@@ -24,13 +24,13 @@ h1{font-weight:400;font-size:clamp(27px,5vw,52px);letter-spacing:.12em;margin:9p
 .controls{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:9px;align-items:center;justify-content:center;width:calc(100% - 24px);flex-wrap:wrap}
 button{appearance:none;border:1px solid #d9bd7d55;background:rgba(8,18,13,.66);backdrop-filter:blur(12px);color:#ead7aa;border-radius:999px;padding:10px 16px;font:10px system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;transition:.25s}
 button:hover,button:focus-visible{border-color:#f5d99a;background:#b58b3b22;outline:none;box-shadow:0 0 20px #e8c46b22}
-.hint{position:fixed;top: max(120px,18vh);left:0;right:0;text-align:center;font:9px system-ui,sans-serif;letter-spacing:.2em;color:#c7b78c;opacity:.55;pointer-events:none}
+.blindbox{position:fixed;right:18px;top:max(18px,env(safe-area-inset-top));z-index:5;border:1px solid #e9cb8b99;background:linear-gradient(145deg,#5d3b18dd,#17150feF);border-radius:16px;padding:11px 15px;color:#ffe8b5;box-shadow:0 0 24px #dca94a33;font:11px system-ui,sans-serif;letter-spacing:.12em}.blindbox span{display:block;font-size:19px;margin-bottom:3px}.gift-overlay{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:22px;background:#020604c9;backdrop-filter:blur(9px)}.gift-overlay.open{display:grid}.gift-card{position:relative;width:min(100%,420px);padding:38px 25px 32px;text-align:center;border:1px solid #e6c47c88;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#60451f,#152017 55%,#080e0a);box-shadow:0 0 65px #d8a94c33, inset 0 0 35px #e8c87b12;animation:giftIn .55s cubic-bezier(.2,.8,.2,1)}@keyframes giftIn{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}.gift-icon{font-size:46px;filter:drop-shadow(0 0 15px #f6d68b88)}.gift-card h2{font-weight:400;font-size:25px;letter-spacing:.1em;color:#ffedc5;margin:16px 0}.gift-card p{font-size:19px;line-height:1.9;color:#f6dfad;margin:18px 0}.gift-card .tiny{font:10px system-ui,sans-serif;letter-spacing:.24em;color:#cdbb8d}.gift-card button{margin-top:12px}.gift-close{position:absolute;right:13px;top:12px;border:0;background:transparent;font-size:20px;padding:5px 9px}.hint{position:fixed;top: max(120px,18vh);left:0;right:0;text-align:center;font:9px system-ui,sans-serif;letter-spacing:.2em;color:#c7b78c;opacity:.55;pointer-events:none}
 #flash{position:fixed;inset:0;pointer-events:none;background:#fff4d8;opacity:0}
 @media(max-width:520px){.eyebrow{letter-spacing:.3em}.sub{letter-spacing:.16em}.hint{top:116px;font-size:8px}.controls{gap:6px}button{padding:9px 12px;font-size:9px}.message{bottom:clamp(104px,16vh,145px)}}
 </style>
 </head>
 <body>
-<canvas id="gl"></canvas><div class="vignette"></div><div id="flash"></div>
+<canvas id="gl"></canvas><div class="vignette"></div><div id="flash"></div><button class="blindbox" id="blindbox" aria-label="打开平安夜祝福盲盒"><span>🎁</span>平安夜盲盒</button><div class="gift-overlay" id="giftOverlay" role="dialog" aria-modal="true" aria-labelledby="giftTitle"><div class="gift-card"><button class="gift-close" id="giftClose" aria-label="关闭">×</button><div class="gift-icon">🎄✨🎁</div><div class="tiny">A LITTLE CHRISTMAS SURPRISE</div><h2 id="giftTitle">给老婆的专属祝福</h2><p>老婆，平安夜永远幸福安康。<br>愿你岁岁平安，喜乐常伴，<br>每天都被温柔与爱包围。</p><div class="tiny">XIE XIAOXIA · FOREVER LOVED</div><button id="giftAgain">再打开一次 ✦</button></div></div>
 <header><div class="eyebrow">A little universe, made for you</div><h1>Merry Christmas</h1><div class="sub">MAY YOUR WISHES GLOW BRIGHT</div></header>
 <div class="hint">DRAG TO ROTATE · PINCH OR SCROLL TO ZOOM · TAP TO MAKE A WISH</div>
 <section class="message"><div class="name">Xie Xiaoxia</div><div class="love">I love you</div><div class="rule"></div><div class="wish">Forever Happy, Forever Loved.</div></section>
@@ -77,7 +77,8 @@ for(let j=0;j<180;j++){const i=Math.floor(rnd()*N),a=rnd()*Math.PI*2,k=.1+rnd()*
 for(let i=0;i<120;i++){const j=Math.floor(rnd()*N);pos[j*3]=(rnd()-.5)*.18;pos[j*3+1]=1.98+rnd()*.25;pos[j*3+2]=(rnd()-.5)*.18;col.set([1,.91,.61],j*3);sizes[j]=3+rnd()*4;}
 const vao=gl.createVertexArray();gl.bindVertexArray(vao);
 function attr(name,data,n){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);const loc=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,0,0);}
-const scatterPos=new Float32Array(N*3);for(let i=0;i<N;i++){const a=rnd()*Math.PI*2,z=rnd()*2-1,r=2.0+rnd()*2.4;scatterPos[i*3]=Math.cos(a)*r;scatterPos[i*3+1]=(rnd()-.5)*5.2;scatterPos[i*3+2]=Math.sin(a)*r;}\nattr('aPos',pos,3);attr('aColor',col,3);attr('aSize',sizes,1);attr('aScatter',scatterPos,3);
+const scatterPos=new Float32Array(N*3);for(let i=0;i<N;i++){const a=rnd()*Math.PI*2,z=rnd()*2-1,r=2.0+rnd()*2.4;scatterPos[i*3]=Math.cos(a)*r;scatterPos[i*3+1]=(rnd()-.5)*5.2;scatterPos[i*3+2]=Math.sin(a)*r;}
+attr('aPos',pos,3);attr('aColor',col,3);attr('aSize',sizes,1);attr('aScatter',scatterPos,3);
 const uMVP=gl.getUniformLocation(prog,'uMVP'),uTime=gl.getUniformLocation(prog,'uTime'),uPixel=gl.getUniformLocation(prog,'uPixel'),uScatter=gl.getUniformLocation(prog,'uScatter');
 function perspective(fovy,aspect,near,far){const f=1/Math.tan(fovy/2),nf=1/(near-far);return [f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0];}
 function multiply(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;}
@@ -92,6 +93,14 @@ document.getElementById('scatter').onclick=()=>targetScatter=1-targetScatter;
 document.getElementById('snow').onclick=()=>{snowOn=!snowOn;document.getElementById('snow').textContent='Snow: '+(snowOn?'On':'Off');};
 document.getElementById('reset').onclick=()=>{yaw=.35;pitch=-.08;dist=5.5;targetScatter=0;};
 document.getElementById('burst').onclick=wish;
+const giftOverlay=document.getElementById('giftOverlay');
+function openGift(){giftOverlay.classList.add('open');wish();}
+function closeGift(){giftOverlay.classList.remove('open');}
+document.getElementById('blindbox').onclick=openGift;
+document.getElementById('giftClose').onclick=closeGift;
+document.getElementById('giftAgain').onclick=()=>{const card=document.querySelector('.gift-card');card.animate([{transform:'scale(.97)',opacity:.7},{transform:'scale(1)',opacity:1}],{duration:350});wish();};
+giftOverlay.addEventListener('click',e=>{if(e.target===giftOverlay)closeGift();});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeGift();});
 function wish(){const f=document.getElementById('flash');f.animate([{opacity:.0},{opacity:.22},{opacity:0}],{duration:650});for(let i=0;i<90;i++){const el=document.createElement('i');el.style.cssText='position:fixed;width:3px;height:3px;border-radius:50%;background:#ffe8a8;left:50%;top:48%;pointer-events:none;box-shadow:0 0 9px #ffd778';document.body.appendChild(el);const a=Math.random()*Math.PI*2,r=80+Math.random()*220;el.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(a)*r+'px),calc(-50% + '+Math.sin(a)*r+'px)) scale(0)',opacity:0}],{duration:700+Math.random()*600,easing:'cubic-bezier(.1,.7,.2,1)'}).onfinish=()=>el.remove();}}
 canvas.addEventListener('click',e=>{if(!drag)wish();});
 const flakes=Array.from({length:90},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.5+Math.random()*1.8,v:.35+Math.random()*.9,dr:(Math.random()-.5)*.5}));
