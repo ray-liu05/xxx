@@ -35,7 +35,7 @@ button:hover,button:focus-visible{border-color:#f5d99a;background:#b58b3b22;outl
 <div class="hint">DRAG TO ROTATE · PINCH OR SCROLL TO ZOOM · TAP TO MAKE A WISH</div>
 <section class="message"><div class="name">Xie Xiaoxia</div><div class="love">I love you</div><div class="rule"></div><div class="wish">Forever Happy, Forever Loved.</div></section>
 <nav class="controls" aria-label="Scene controls">
-<button id="scatter">Scatter / Gather</button><button id="snow">Snow: On</button><button id="burst">Make a wish ✦</button><button id="reset">Reset view</button>
+<button id="scatter">Scatter / Gather</button><button id="snow">Snow: On</button><button id="burst">Make a wish ✦</button><button id="reset">Reset view</button><button id="music" aria-pressed="false">♫ Music: Off</button>
 </nav>
 <script>
 (()=>{
@@ -93,6 +93,31 @@ document.getElementById('scatter').onclick=()=>targetScatter=1-targetScatter;
 document.getElementById('snow').onclick=()=>{snowOn=!snowOn;document.getElementById('snow').textContent='Snow: '+(snowOn?'On':'Off');};
 document.getElementById('reset').onclick=()=>{yaw=.35;pitch=-.08;dist=5.5;targetScatter=0;};
 document.getElementById('burst').onclick=wish;
+let audioCtx=null,musicMaster=null,musicTimer=null,musicOn=false,noteIndex=0;
+const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
+function playNote(freq,when){
+ const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type='sine';osc.frequency.setValueAtTime(freq,when);
+ gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(.045,when+.12);gain.gain.exponentialRampToValueAtTime(.0001,when+1.05);
+ osc.connect(gain);gain.connect(musicMaster);osc.start(when);osc.stop(when+1.1);
+}
+function musicStep(){if(!musicOn||!audioCtx)return;const now=audioCtx.currentTime;playNote(melody[noteIndex%melody.length],now);if(noteIndex%4===0){playNote(melody[(noteIndex+2)%melody.length]/2,now);}noteIndex++;}
+async function toggleMusic(){
+ const btn=document.getElementById('music');
+ if(musicOn){musicOn=false;clearInterval(musicTimer);musicMaster.gain.setTargetAtTime(.0001,audioCtx.currentTime,.18);btn.textContent='♫ Music: Off';btn.setAttribute('aria-pressed','false');return;}
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass){btn.textContent='Audio unavailable';return;}
+  audioCtx=audioCtx||new AudioContextClass();await audioCtx.resume();
+  musicMaster=audioCtx.createGain();musicMaster.gain.value=.42;musicMaster.connect(audioCtx.destination);
+  // A gentle, original, bell-like Christmas lullaby made with Web Audio.
+  const pad=[261.63,329.63,392.00];
+  pad.forEach((hz,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=hz;g.gain.value=[.012,.008,.006][i];o.connect(g);g.connect(musicMaster);o.start();});
+  musicOn=true;noteIndex=0;musicStep();musicTimer=setInterval(musicStep,620);
+  btn.textContent='♫ Music: On';btn.setAttribute('aria-pressed','true');
+ }catch(err){btn.textContent='Tap to retry music';musicOn=false;}
+}
+document.getElementById('music').onclick=toggleMusic;
 const giftOverlay=document.getElementById('giftOverlay');
 function openGift(){giftOverlay.classList.add('open');wish();}
 function closeGift(){giftOverlay.classList.remove('open');}
